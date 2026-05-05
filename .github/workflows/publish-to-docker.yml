@@ -28,10 +28,10 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@476e19e24032c1aacac35cebda86f8df1adcd03c # v2.0
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks the perl-buster target)
         with:
+          target:     'perl-buster'
           since-perl: '5.8'
-          until-perl: '5.40'
           with-devel: 'false'
 
   # bookworm base images only exist for 5.36 and newer.
@@ -155,7 +155,7 @@ jobs:
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.perl-version }}-buster,CPANOUTDATED=1
           # Leave out the plain `5.40` tag, because the trixie build pushes it.
-          # Keep '5.40' in step with `until-perl` in `prepare-matrix-buster` and `since-perl` in `prepare-matrix-trixie-defaults`.
+          # Keep '5.40' in step with the last version of the `perl-buster` target and `since-perl` in `prepare-matrix-trixie-defaults`.
           tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
           no_push: *no-push
 
