@@ -92,16 +92,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+      - uses: ./.github/actions/publish-docker
         with:
-          name: perldocker/perl-tester
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.debian-version }}
-          tags: "${{ matrix.debian-version }}${{ matrix.debian-version == 'trixie' && ',latest' || '' }}"
-          no_push: &no-push >-
+          hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
+          hub-username: ${{ secrets.DOCKER_USERNAME }}
+          buildargs:    BASE=${{ matrix.debian-version }}
+          tags:         "${{ matrix.debian-version }}${{ matrix.debian-version == 'slim-trixie' && ',latest' || '' }}"
+          no-push:      &no-push >-
             ${{ !(github.repository_owner == 'Perl' && github.ref_name == 'main' &&
             (github.event_name == 'push' || github.event_name == 'schedule' ||
             github.event_name == 'workflow_dispatch')) }}
@@ -114,16 +111,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+      - uses: ./.github/actions/publish-docker
         with:
-          name: perldocker/perl-tester
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          dockerfile: Dockerfile
-          buildargs: BASE=devel-slim-bookworm
-          tags: "devel,devel-slim-bookworm"
-          no_push: *no-push
+          hub-username: ${{ secrets.DOCKER_USERNAME }}
+          hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
+          buildargs:    BASE=devel-slim-bookworm
+          tags:         "devel,devel-slim-bookworm"
+          no-push:      *no-push
 
   build-buster:
     name: "Build versions for buster"
@@ -139,18 +133,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+      - uses: ./.github/actions/publish-docker
         with:
-          name: perldocker/perl-tester
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.perl-version }}-buster
+          hub-username: ${{ secrets.DOCKER_USERNAME }}
+          hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
+          buildargs:    BASE=${{ matrix.perl-version }}-buster
           # Leave out the plain `5.40` tag, because the trixie build pushes it.
           # Keep '5.40' in step with `until-perl` in `prepare-matrix-buster` and `since-perl` in `prepare-matrix-trixie-defaults`.
-          tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
-          no_push: *no-push
+          tags:         "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
+          no-push:      *no-push
 
   build-bookworm-extra:
     name: "Build bookworm extra versions"
@@ -164,16 +155,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+      - uses: ./.github/actions/publish-docker
         with:
-          name: perldocker/perl-tester
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm
-          tags: ${{ matrix.perl-version }}-slim-bookworm
-          no_push: *no-push
+          hub-username: ${{ secrets.DOCKER_USERNAME }}
+          hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
+          buildargs:    BASE=${{ matrix.perl-version }}-slim-bookworm
+          tags:         ${{ matrix.perl-version }}-slim-bookworm
+          no-push:      *no-push
 
   build-bookworm-defaults:
     name: "Build bookworm default versions"
@@ -187,16 +175,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+      - uses: ./.github/actions/publish-docker
         with:
-          name: perldocker/perl-tester
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm
-          tags: ${{ matrix.perl-version }}-slim-bookworm
-          no_push: *no-push
+          hub-username: ${{ secrets.DOCKER_USERNAME }}
+          hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
+          buildargs:    BASE=${{ matrix.perl-version }}-slim-bookworm
+          tags:         ${{ matrix.perl-version }}-slim-bookworm
+          no-push:      *no-push
 
   build-trixie-defaults:
       name: "Build trixie default versions"
@@ -210,14 +195,10 @@ jobs:
         - uses: actions/checkout@v7
           with:
             persist-credentials: false
-        - name: Publish to Registry
-          uses: elgohr/Publish-Docker-Github-Action@v5
+        - uses: ./.github/actions/publish-docker
           with:
-            name: perldocker/perl-tester
-            username: ${{ secrets.DOCKER_USERNAME }}
-            password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-            dockerfile: Dockerfile
-            buildargs: BASE=${{ matrix.perl-version }}-slim-trixie
-            tags: ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
-            no_push: *no-push
-  
+            hub-username: ${{ secrets.DOCKER_USERNAME }}
+            hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
+            buildargs:    BASE=${{ matrix.perl-version }}-slim-trixie
+            tags:         ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
+            no-push:      *no-push
