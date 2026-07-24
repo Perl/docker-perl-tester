@@ -96,7 +96,7 @@ jobs:
         with:
           hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           hub-username: ${{ secrets.DOCKER_USERNAME }}
-          buildargs:    BASE=${{ matrix.debian-version }}
+          base:         ${{ matrix.debian-version }}
           tags:         "${{ matrix.debian-version }}${{ matrix.debian-version == 'slim-trixie' && ',latest' || '' }}"
 
   devel-build:
@@ -111,7 +111,7 @@ jobs:
         with:
           hub-username: ${{ secrets.DOCKER_USERNAME }}
           hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          buildargs:    BASE=devel-slim-bookworm
+          base:         devel-slim-bookworm
           tags:         "devel,devel-slim-bookworm"
 
   build-buster:
@@ -132,7 +132,7 @@ jobs:
         with:
           hub-username: ${{ secrets.DOCKER_USERNAME }}
           hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          buildargs:    BASE=${{ matrix.perl-version }}-buster
+          base:         ${{ matrix.perl-version }}-buster
           # Leave out the plain `5.40` tag, because the trixie build pushes it.
           # Keep '5.40' in step with `until-perl` in `prepare-matrix-buster` and `since-perl` in `prepare-matrix-trixie-defaults`.
           tags:         "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
@@ -153,7 +153,7 @@ jobs:
         with:
           hub-username: ${{ secrets.DOCKER_USERNAME }}
           hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          buildargs:    BASE=${{ matrix.perl-version }}-slim-bookworm
+          base:         ${{ matrix.perl-version }}-slim-bookworm
           tags:         ${{ matrix.perl-version }}-slim-bookworm
 
   build-bookworm-defaults:
@@ -172,7 +172,7 @@ jobs:
         with:
           hub-username: ${{ secrets.DOCKER_USERNAME }}
           hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-          buildargs:    BASE=${{ matrix.perl-version }}-slim-bookworm
+          base:         ${{ matrix.perl-version }}-slim-bookworm
           tags:         ${{ matrix.perl-version }}-slim-bookworm
 
   build-trixie-defaults:
@@ -191,5 +191,5 @@ jobs:
           with:
             hub-username: ${{ secrets.DOCKER_USERNAME }}
             hub-password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
-            buildargs:    BASE=${{ matrix.perl-version }}-slim-trixie
+            base:         ${{ matrix.perl-version }}-slim-trixie
             tags:         ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
