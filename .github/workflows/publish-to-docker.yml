@@ -146,7 +146,7 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.perl-version }}-buster,CPANOUTDATED=1
+          buildargs: BASE=${{ matrix.perl-version }}-buster
           # Leave out the plain `5.40` tag, because the trixie build pushes it.
           # Keep '5.40' in step with `until-perl` in `prepare-matrix-buster` and `since-perl` in `prepare-matrix-trixie-defaults`.
           tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
@@ -171,7 +171,7 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
+          buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm
           tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
 
@@ -194,7 +194,7 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
-          buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
+          buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm
           tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
 
@@ -217,7 +217,7 @@ jobs:
             username: ${{ secrets.DOCKER_USERNAME }}
             password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
             dockerfile: Dockerfile
-            buildargs: BASE=${{ matrix.perl-version }}-slim-trixie,CPANOUTDATED=1
+            buildargs: BASE=${{ matrix.perl-version }}-slim-trixie
             tags: ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
             no_push: *no-push
   
