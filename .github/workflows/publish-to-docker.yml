@@ -3,10 +3,16 @@
 name: Publish to Docker
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: "11 6 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel on main: a half-finished publish leaves tags out of sync.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # buster images do not exist for 5.42 and newer.
