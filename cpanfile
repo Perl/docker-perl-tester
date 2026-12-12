@@ -134,6 +134,7 @@ requires_by_perl 'Devel::Cover::Report::Codecov',
 
 requires_by_perl 'Devel::Cover::Report::Coveralls',
 	prior 5.010 => skip,
+	prior 5.020 => '<1.0',
 	;
 
 requires_by_perl 'Dist::Zilla::Plugin::AssertOS',
