@@ -11,7 +11,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Never cancel on main: a half-finished publish leaves tags out of sync.
+  # Never cancel a running publish on main: a half-finished one leaves tags out of sync.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
