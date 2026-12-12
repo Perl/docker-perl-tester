@@ -1,0 +1,24 @@
+name: Report module versions
+description: >-
+  Run bin/versions.pl inside a perldocker/perl-tester image and upload its
+  JSON list of installed modules as the artifact modules-<tag>.
+inputs:
+  tag:
+    description: Image tag to inspect, e.g. 5.40-slim-bookworm
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Report installed module versions
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: >-
+        docker run --rm -v "$GITHUB_WORKSPACE/bin:/opt/bin:ro"
+        "perldocker/perl-tester:$TAG" perl /opt/bin/versions.pl
+        > "modules-$TAG.json"
+    - name: Upload module versions
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: modules-${{ inputs.tag }}
+        path: modules-${{ inputs.tag }}.json

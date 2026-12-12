@@ -9,9 +9,6 @@ on:
     - cron: "11 6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   # Never cancel a running publish on main: a half-finished one leaves tags out of sync.
@@ -113,6 +110,14 @@ jobs:
             ${{ !(github.repository_owner == 'Perl' && github.ref_name == 'main' &&
             (github.event_name == 'push' || github.event_name == 'schedule' ||
             github.event_name == 'workflow_dispatch')) }}
+      # Runs exactly when the image was pushed: the negation of no_push above.
+      - if: &pushed >-
+          ${{ github.repository_owner == 'Perl' && github.ref_name == 'main' &&
+          (github.event_name == 'push' || github.event_name == 'schedule' ||
+          github.event_name == 'workflow_dispatch') }}
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: ${{ matrix.debian-version }}
 
   devel-build:
     name: "Build devel"
@@ -133,6 +138,10 @@ jobs:
           buildargs: BASE=devel-slim-bookworm
           tags: "devel,devel-slim-bookworm"
           no_push: *no-push
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: devel-slim-bookworm
 
   build-buster:
     name: "Build versions for buster"
@@ -161,19 +170,10 @@ jobs:
           # Keep '5.40' in step with `until-perl` in `prepare-matrix-buster` and `since-perl` in `prepare-matrix-trixie-defaults`.
           tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
           no_push: *no-push
-      - name: Report installed module versions
-        if: &pushed >-
-          ${{ github.repository_owner == 'Perl' && github.ref_name == 'main' &&
-          (github.event_name == 'push' || github.event_name == 'schedule' ||
-          github.event_name == 'workflow_dispatch' ||
-          github.event.pull_request.merged == true) }}
-        run: docker run --rm -v "${{ github.workspace }}/bin:/opt/bin:ro" perldocker/perl-tester:${{ matrix.perl-version }}-buster perl /opt/bin/versions.pl > modules-${{ matrix.perl-version }}-buster.json
-      - name: Upload module versions
-        if: *pushed
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
         with:
-          name: modules-${{ matrix.perl-version }}-buster
-          path: modules-${{ matrix.perl-version }}-buster.json
+          tag: ${{ matrix.perl-version }}-buster
 
   build-bookworm-extra:
     name: "Build bookworm extra versions"
@@ -198,15 +198,10 @@ jobs:
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
           tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
-      - name: Report installed module versions
-        if: *pushed
-        run: docker run --rm -v "${{ github.workspace }}/bin:/opt/bin:ro" perldocker/perl-tester:${{ matrix.perl-version }}-slim-bookworm perl /opt/bin/versions.pl > modules-${{ matrix.perl-version }}-slim-bookworm.json
-      - name: Upload module versions
-        if: *pushed
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
         with:
-          name: modules-${{ matrix.perl-version }}-slim-bookworm
-          path: modules-${{ matrix.perl-version }}-slim-bookworm.json
+          tag: ${{ matrix.perl-version }}-slim-bookworm
 
   build-bookworm-defaults:
     name: "Build bookworm default versions"
@@ -231,15 +226,10 @@ jobs:
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
           tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
-      - name: Report installed module versions
-        if: *pushed
-        run: docker run --rm -v "${{ github.workspace }}/bin:/opt/bin:ro" perldocker/perl-tester:${{ matrix.perl-version }}-slim-bookworm perl /opt/bin/versions.pl > modules-${{ matrix.perl-version }}-slim-bookworm.json
-      - name: Upload module versions
-        if: *pushed
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
         with:
-          name: modules-${{ matrix.perl-version }}-slim-bookworm
-          path: modules-${{ matrix.perl-version }}-slim-bookworm.json
+          tag: ${{ matrix.perl-version }}-slim-bookworm
 
   build-trixie-defaults:
       name: "Build trixie default versions"
@@ -264,12 +254,7 @@ jobs:
             buildargs: BASE=${{ matrix.perl-version }}-slim-trixie,CPANOUTDATED=1
             tags: ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
             no_push: *no-push
-        - name: Report installed module versions
-          if: *pushed
-          run: docker run --rm -v "${{ github.workspace }}/bin:/opt/bin:ro" perldocker/perl-tester:${{ matrix.perl-version }}-slim-trixie perl /opt/bin/versions.pl > modules-${{ matrix.perl-version }}-slim-trixie.json
-        - name: Upload module versions
-          if: *pushed
-          uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        - if: *pushed
+          uses: ./.github/actions/report-module-versions
           with:
-            name: modules-${{ matrix.perl-version }}-slim-trixie
-            path: modules-${{ matrix.perl-version }}-slim-trixie.json
+            tag: ${{ matrix.perl-version }}-slim-trixie
