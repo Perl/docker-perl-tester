@@ -49,6 +49,10 @@ RUN set -eux; \
         curl -fsSL --retry 3 https://raw.githubusercontent.com/skaji/cpm/1aa61b3c6c8aea2df7a8802206294d268422ccef/cpm -o /usr/local/bin/cpm; \
         echo '6a27e528cf37635773e738db36c4b4ab4345d5a9d00b8cbd2f2dc01abc73177d  /usr/local/bin/cpm' | sha256sum -c -; \
         chmod +x /usr/local/bin/cpm; \
+        # Upgrade ExtUtils::MakeMaker first: Parse-PMFile's Makefile.PL
+        # fails with the old core version, and on Perls with hash
+        # randomization (5.18+) cpanm may otherwise configure it first.
+        cpanm -nq ExtUtils::MakeMaker; \
         cpanm -nq Carton::Snapshot; \
     fi; \
     rm -rf /root/.cpanm; \
