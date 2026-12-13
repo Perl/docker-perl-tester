@@ -8,6 +8,9 @@ on:
     paths:
       - ".github/workflows/*"
 
+permissions:
+  contents: read
+
 jobs:
   actions:
     runs-on: ubuntu-latest
@@ -16,6 +19,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: true
+          persist-credentials: false
 
       - name: Install action-validator with asdf
         uses: asdf-vm/actions/install@v4
