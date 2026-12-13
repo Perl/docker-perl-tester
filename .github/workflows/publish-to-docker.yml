@@ -27,7 +27,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2.0
+        uses: perl-actions/perl-versions@476e19e24032c1aacac35cebda86f8df1adcd03c # v2.0
         with:
           since-perl: '5.8'
           until-perl: '5.40'
@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2
         with:
           target:     'perl'
           since-perl: '5.36'
@@ -59,7 +59,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2
         with:
           target:     'perl'
           since-perl: '5.42'
@@ -74,7 +74,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2
         with:
           target:     'perl'
           since-perl: '5.40'
@@ -89,11 +89,11 @@ jobs:
         debian-version: [buster,bookworm,trixie]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -111,11 +111,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -136,11 +136,11 @@ jobs:
       matrix:
         perl-version: ${{ fromJson (needs.prepare-matrix-buster.outputs.perl-versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -161,11 +161,11 @@ jobs:
       matrix:
         perl-version: ${{ fromJson(needs.prepare-matrix-bookworm-extra.outputs.perl-versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -184,11 +184,11 @@ jobs:
       matrix:
         perl-version: ${{ fromJson(needs.prepare-matrix-bookworm-defaults.outputs.perl-versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -207,11 +207,11 @@ jobs:
         matrix:
           perl-version: ${{ fromJson(needs.prepare-matrix-trixie-defaults.outputs.perl-versions) }}
       steps:
-        - uses: actions/checkout@v7
+        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
           with:
             persist-credentials: false
         - name: Publish to Registry
-          uses: elgohr/Publish-Docker-Github-Action@v5
+          uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
           with:
             name: perldocker/perl-tester
             username: ${{ secrets.DOCKER_USERNAME }}
