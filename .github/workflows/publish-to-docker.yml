@@ -21,6 +21,7 @@ jobs:
   # buster images do not exist for 5.42 and newer.
   prepare-matrix-buster:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [buster]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
@@ -37,6 +38,7 @@ jobs:
   # Only the `-slim-bookworm` tags are pushed; the plain tags come from buster and trixie.
   prepare-matrix-bookworm-extra:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [bookworm]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
@@ -53,6 +55,7 @@ jobs:
   # Similar to the `prepare-matrix-bookworm-extra` job, but for 5.42 and newer. The default tags like `5.42` come from trixie.
   prepare-matrix-bookworm-defaults:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [bookworm defaults]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
@@ -68,6 +71,7 @@ jobs:
   # Similar to the `prepare-matrix-bookworm-extra` job, but also add the default tag like `5.42` to the list
   prepare-matrix-trixie-defaults:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [trixie defaults]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
@@ -83,6 +87,7 @@ jobs:
   latest-build:
     name: "Build latest"
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # default, not measured; see tune-gh-actions-timeouts
     strategy:
       fail-fast: false
       matrix:
@@ -109,6 +114,7 @@ jobs:
   devel-build:
     name: "Build latest"
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # default, not measured; see tune-gh-actions-timeouts
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -128,6 +134,7 @@ jobs:
   build-buster:
     name: "Build versions for buster"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs:
       - prepare-matrix-buster
 
@@ -155,6 +162,7 @@ jobs:
   build-bookworm-extra:
     name: "Build bookworm extra versions"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: prepare-matrix-bookworm-extra
     strategy:
       fail-fast: false
@@ -178,6 +186,7 @@ jobs:
   build-bookworm-defaults:
     name: "Build bookworm default versions"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: prepare-matrix-bookworm-defaults
     strategy:
       fail-fast: false
@@ -201,6 +210,7 @@ jobs:
   build-trixie-defaults:
       name: "Build trixie default versions"
       runs-on: ubuntu-latest
+      timeout-minutes: 15
       needs: prepare-matrix-trixie-defaults
       strategy:
         fail-fast: false
