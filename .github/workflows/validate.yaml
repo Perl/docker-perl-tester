@@ -14,20 +14,21 @@ permissions:
 jobs:
   actions:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           persist-credentials: false
 
-      - name: Install action-validator with asdf
-        uses: asdf-vm/actions/install@v4
-        with:
-          tool_versions: |
-            action-validator 0.5.1
+      - name: Install action-validator
+        run: |
+          curl -fsSL -o action-validator https://github.com/mpalmer/action-validator/releases/download/v0.5.1/action-validator_linux_amd64
+          echo '136634e1b999e3a698f2c69449ef8d514885e1b9453a8dcbd4b4dc0a526e801e  action-validator' | sha256sum -c -
+          chmod +x action-validator
 
       - name: Lint Actions
         run: |
           find .github/workflows -type f \( -iname \*.yaml -o -iname \*.yml \) \
-            | xargs -I {} action-validator --verbose {}
+            | xargs -I {} ./action-validator --verbose {}

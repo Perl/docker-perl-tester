@@ -21,13 +21,14 @@ jobs:
   # buster images do not exist for 5.42 and newer.
   prepare-matrix-buster:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [buster]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2.0
+        uses: perl-actions/perl-versions@476e19e24032c1aacac35cebda86f8df1adcd03c # v2.0
         with:
           since-perl: '5.8'
           until-perl: '5.40'
@@ -37,13 +38,14 @@ jobs:
   # Only the `-slim-bookworm` tags are pushed; the plain tags come from buster and trixie.
   prepare-matrix-bookworm-extra:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [bookworm]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
           target:     'perl'
           since-perl: '5.36'
@@ -53,13 +55,14 @@ jobs:
   # Similar to the `prepare-matrix-bookworm-extra` job, but for 5.42 and newer. The default tags like `5.42` come from trixie.
   prepare-matrix-bookworm-defaults:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [bookworm defaults]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
           target:     'perl'
           since-perl: '5.42'
@@ -68,13 +71,14 @@ jobs:
   # Similar to the `prepare-matrix-bookworm-extra` job, but also add the default tag like `5.42` to the list
   prepare-matrix-trixie-defaults:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: "List perl versions [trixie defaults]"
     outputs:
       perl-versions: ${{ steps.action.outputs.perl-versions }}
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
           target:     'perl'
           since-perl: '5.40'
@@ -83,17 +87,18 @@ jobs:
   latest-build:
     name: "Build latest"
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # default, not measured; see tune-gh-actions-timeouts
     strategy:
       fail-fast: false
       matrix:
         debian-version: [buster,bookworm,trixie]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -109,13 +114,14 @@ jobs:
   devel-build:
     name: "Build devel"
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # default, not measured; see tune-gh-actions-timeouts
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -128,6 +134,7 @@ jobs:
   build-buster:
     name: "Build versions for buster"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs:
       - prepare-matrix-buster
 
@@ -136,11 +143,11 @@ jobs:
       matrix:
         perl-version: ${{ fromJson (needs.prepare-matrix-buster.outputs.perl-versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -155,17 +162,18 @@ jobs:
   build-bookworm-extra:
     name: "Build bookworm extra versions"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: prepare-matrix-bookworm-extra
     strategy:
       fail-fast: false
       matrix:
         perl-version: ${{ fromJson(needs.prepare-matrix-bookworm-extra.outputs.perl-versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -178,17 +186,18 @@ jobs:
   build-bookworm-defaults:
     name: "Build bookworm default versions"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: prepare-matrix-bookworm-defaults
     strategy:
       fail-fast: false
       matrix:
         perl-version: ${{ fromJson(needs.prepare-matrix-bookworm-defaults.outputs.perl-versions) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Publish to Registry
-        uses: elgohr/Publish-Docker-Github-Action@v5
+        uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
         with:
           name: perldocker/perl-tester
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -201,17 +210,18 @@ jobs:
   build-trixie-defaults:
       name: "Build trixie default versions"
       runs-on: ubuntu-latest
+      timeout-minutes: 15
       needs: prepare-matrix-trixie-defaults
       strategy:
         fail-fast: false
         matrix:
           perl-version: ${{ fromJson(needs.prepare-matrix-trixie-defaults.outputs.perl-versions) }}
       steps:
-        - uses: actions/checkout@v7
+        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
           with:
             persist-credentials: false
         - name: Publish to Registry
-          uses: elgohr/Publish-Docker-Github-Action@v5
+          uses: elgohr/Publish-Docker-Github-Action@1c2f28ccd9476e8a936ac9a1f287405504c93304 # v5
           with:
             name: perldocker/perl-tester
             username: ${{ secrets.DOCKER_USERNAME }}
