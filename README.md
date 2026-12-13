@@ -7,6 +7,7 @@ This repo is used to build Perl Docker images with various pre-installed bits:
 - `App::cpm`
   - `latest` on Perl 5.24 and newer, `0.998003` on Perl 5.22 and older
 - `Devel::Cover`
+- `Perl::Tidy` (`perltidy`) and `Perl::Critic` (`perlcritic`)
 - various testing modules
 - Dist::Zilla with some common plugins (for Perl >= 5.20)
 
@@ -32,6 +33,9 @@ modules.
 - File::Temp
 - List::MoreUtils
 - Module::Build
+- Perl::Critic
+- Perl::Critic::Bangs
+- Perl::Tidy
 - Pod::Coverage::TrustPod
 - Test2::Bundle::Extended
 - Test2::Plugin::NoWarnings
@@ -49,6 +53,7 @@ modules.
 - Test::More
 - Test::Needs
 - Test::Notabs
+- Test::Perl::Critic
 - Test::Pod
 - Test::Pod::Coverage
 - Test::Portability::Files
