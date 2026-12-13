@@ -33,8 +33,15 @@ RUN apt-get update && \
             gpg \
             git
 
+# The fallback fetches the fatpacked cpanm from the commit that tag 1.7049
+# points to (same bytes https://cpanmin.us/ serves), pinned so the download
+# is immutable; the checksum guards the script we run as root.
 RUN cpanm --self-upgrade || \
-    ( echo "# Installing cpanminus:"; curl -sL https://cpanmin.us/ | perl - App::cpanminus )
+    ( echo "# Installing cpanminus:" && \
+      curl -fsSL --retry 3 https://raw.githubusercontent.com/miyagawa/cpanminus/99cef089c7fc3188a19822f594515dbd5295b855/cpanm -o /tmp/cpanm && \
+      echo '137e8c5856e09867f6d7631d6d67a5e7778166962e29830c573cbbbab6ed2e21  /tmp/cpanm' | sha256sum -c - && \
+      perl /tmp/cpanm App::cpanminus && \
+      rm -f /tmp/cpanm )
 
 RUN set -eux; \
     if perl -e 'exit(($^V ge v5.24.0) ? 0 : 1)'; then \
