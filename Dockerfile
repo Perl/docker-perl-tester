@@ -19,6 +19,7 @@ RUN echo "DEBUG: BASE value is: ${BASE_IMAGE}" && \
         # Use HTTPS for the archive, and only skip the expired Valid-Until check
         # on these archive sources instead of globally for every apt repository.
         sed -i 's|^deb http://deb.debian.org/debian |deb [check-valid-until=no] https://archive.debian.org/debian |' /etc/apt/sources.list; \
+        sed -i 's|^deb http://deb.debian.org/debian-security |deb [check-valid-until=no] https://archive.debian.org/debian-security |' /etc/apt/sources.list; \
         sed -i 's|^deb http://security.debian.org/debian-security |deb [check-valid-until=no] https://archive.debian.org/debian-security |' /etc/apt/sources.list; \
         if grep -q '^deb http://' /etc/apt/sources.list; then \
             echo "ERROR: plain-HTTP apt source left in /etc/apt/sources.list" >&2; \
