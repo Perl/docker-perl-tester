@@ -31,7 +31,7 @@ jobs:
           with-devel: 'false'
 
   # bookworm base images only exist for 5.36 and newer.
-  # use default tags for 5.36 and newer
+  # Only the `-slim-bookworm` tags are pushed; the plain tags come from buster and trixie.
   prepare-matrix-bookworm-extra:
     runs-on: ubuntu-latest
     name: "List perl versions [bookworm]"
@@ -47,7 +47,7 @@ jobs:
           until-perl: '5.40'
           with-devel: 'false'
 
-  # Similar to the `matrix-bookworm` job, but also add the default tag like `5.42` to the list
+  # Similar to the `prepare-matrix-bookworm-extra` job, but for 5.42 and newer. The default tags like `5.42` come from trixie.
   prepare-matrix-bookworm-defaults:
     runs-on: ubuntu-latest
     name: "List perl versions [bookworm defaults]"
@@ -62,7 +62,7 @@ jobs:
           since-perl: '5.42'
           with-devel: 'false'
 
-  # Similar to the `matrix-bookworm` job, but also add the default tag like `5.42` to the list
+  # Similar to the `prepare-matrix-bookworm-extra` job, but also add the default tag like `5.42` to the list
   prepare-matrix-trixie-defaults:
     runs-on: ubuntu-latest
     name: "List perl versions [trixie defaults]"
@@ -95,7 +95,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.debian-version }}
-          tags: "latest,${{ matrix.debian-version }}"
+          tags: "${{ matrix.debian-version }}${{ matrix.debian-version == 'trixie' && ',latest' || '' }}"
           no_push: &no-push >-
             ${{ !(github.repository_owner == 'Perl' && github.ref_name == 'main' &&
             (github.event_name == 'push' || github.event_name == 'schedule' ||
@@ -139,7 +139,9 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.perl-version }}-buster,CPANOUTDATED=1
-          tags: "${{ matrix.perl-version }}-buster,${{ matrix.perl-version }}"
+          # Leave out the plain `5.40` tag, because the trixie build pushes it.
+          # Keep '5.40' in step with `until-perl` in `prepare-matrix-buster` and `since-perl` in `prepare-matrix-trixie-defaults`.
+          tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
           no_push: *no-push
 
   build-bookworm-extra:
@@ -181,7 +183,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
-          tags: ${{ matrix.perl-version }}-slim-bookworm,${{ matrix.perl-version }}
+          tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
 
   build-trixie-defaults:

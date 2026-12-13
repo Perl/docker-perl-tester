@@ -108,7 +108,8 @@ This is tracking the last Perl `devel` version released.
 
 Images are built for both Debian `buster` (end of life), Debian
 `bookworm` (oldstable), and `trixie` (stable).  The versions without
-an explicit Debian version are `buster`.
+an explicit Debian version are `trixie` for 5.40 and newer, and
+`buster` for older ones.  `latest` is `trixie`.
 
 # Continuous Integrations
 
