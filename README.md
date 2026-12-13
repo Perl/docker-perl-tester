@@ -179,6 +179,18 @@ jobs:
         run: make test
 ```
 
+## Installing system packages
+
+The images do not ship apt package lists: `/var/lib/apt/lists` is emptied
+once the image's own packages are installed, to keep the image small. If
+your workflow installs extra Debian packages, run `apt-get update` first,
+otherwise `apt-get install` fails with `Unable to locate package`:
+
+```yaml
+      - name: Install system packages
+        run: apt-get update && apt-get install -y --no-install-recommends libssl-dev
+```
+
 ## Using Helper scripts
 
 The scripts from [perl-actions/ci-perl-tester-helpers](https://github.com/perl-actions/ci-perl-tester-helpers) are available in the path of each container. These scripts can build and test dists for you in various scenarios. See [https://github.com/Perl-Critic/PPI/blob/master/.github/workflows/dzil-build-and-test.yml](https://github.com/Perl-Critic/PPI/blob/master/.github/workflows/dzil-build-and-test.yml) for an example of how to use the helpers to build and tests a Perl distribution.

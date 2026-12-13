@@ -31,7 +31,8 @@ RUN apt-get update && \
             aspell aspell-en \
             build-essential \
             gpg \
-            git
+            git && \
+        rm -rf /var/lib/apt/lists/*
 
 RUN cpanm --self-upgrade || \
     ( echo "# Installing cpanminus:"; curl -sL https://cpanmin.us/ | perl - App::cpanminus )
