@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
           target:     'perl'
           since-perl: '5.36'
@@ -62,7 +62,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
           target:     'perl'
           since-perl: '5.42'
@@ -78,7 +78,7 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
           target:     'perl'
           since-perl: '5.40'
