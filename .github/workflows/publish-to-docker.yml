@@ -106,12 +106,14 @@ jobs:
           printf '%s\n' "$TAGS" > "$owner"
           echo "OWNER=$owner" >> "$GITHUB_ENV"
       - &upload-tags
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tags-${{ env.OWNER }}
           path: ${{ env.OWNER }}
           # "Re-run failed jobs" re-uploads under the same name.
           overwrite: true
+          # Only this run's check-tags reads it; the daily cron would pile them up otherwise.
+          retention-days: 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -286,26 +288,26 @@ jobs:
       - build-trixie-defaults
     if: ${{ !cancelled() }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: tags-*
           path: tags
           merge-multiple: true
       - name: Check every tag has exactly one owner
         working-directory: tags
+        # Adds pipefail, so a jq error on malformed prepare output fails the step instead of shrinking the expected tags.
+        shell: bash
         env:
           BUSTER: ${{ needs.prepare-matrix-buster.outputs.perl-versions }}
           BOOKWORM_EXTRA: ${{ needs.prepare-matrix-bookworm-extra.outputs.perl-versions }}
           BOOKWORM_DEFAULTS: ${{ needs.prepare-matrix-bookworm-defaults.outputs.perl-versions }}
           TRIXIE_DEFAULTS: ${{ needs.prepare-matrix-trixie-defaults.outputs.perl-versions }}
         run: |
-          owners=$(for owner in *; do
-            tr ',' '\n' < "$owner" | awk -v owner="$owner" '{ $1 = $1 } NF { print $0, owner }'
-          done | sort -u)
-          dupes=$(awk '{ n[$1]++; o[$1] = o[$1] " " $2 } END { for (t in n) if (n[t] > 1) print t ":" o[t] }' <<< "$owners")
+          owners=$(awk -F, '{ for (i = 1; i <= NF; i++) { gsub(/[[:space:]]/, "", $i); if ($i != "") print $i, FILENAME } }' * | sort -u)
+          dupes=$(awk '{ n[$1]++; o[$1] = o[$1] " " $2 } END { for (t in n) if (n[t] > 1) print t ":" o[t] }' <<< "$owners" | sort)
           # jq skips empty outputs, so a prepare job that produced nothing counts as [].
           expected=$({ echo latest; echo devel; printf '%s\n' "$BUSTER" "$BOOKWORM_EXTRA" "$BOOKWORM_DEFAULTS" "$TRIXIE_DEFAULTS" | jq -r '.[]'; } | sort -u)
-          missing=$(comm -23 <(echo "$expected") <(cut -d' ' -f1 <<< "$owners" | sort -u))
+          missing=$(comm -23 <(printf '%s\n' "$expected") <(cut -d' ' -f1 <<< "$owners" | sort -u))
           if [[ -n $dupes ]]; then echo "::error::Tags pushed by more than one job:"; echo "$dupes"; fi
           if [[ -n $missing ]]; then echo "::error::Tags no job pushes:"; echo "$missing"; fi
           [[ -z $dupes && -z $missing ]] || exit 1
