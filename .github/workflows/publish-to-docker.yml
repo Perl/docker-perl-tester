@@ -99,8 +99,7 @@ jobs:
           no_push: &no-push >-
             ${{ !(github.repository_owner == 'Perl' && github.ref_name == 'main' &&
             (github.event_name == 'push' || github.event_name == 'schedule' ||
-            github.event_name == 'workflow_dispatch' ||
-            github.event.pull_request.merged == true)) }}
+            github.event_name == 'workflow_dispatch')) }}
 
   devel-build:
     name: "Build latest"
