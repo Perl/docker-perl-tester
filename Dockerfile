@@ -64,7 +64,15 @@ RUN cpm install -g --show-build-log-on-failure --cpanfile /tmp/cpanfile && rm -r
 RUN if [ "x${CPANOUTDATED}" = "x1" ] ; then cpan-outdated --exclude-core -p | xargs -n1 cpanm ; else cpan-outdated --exclude-core -p; fi
 
 WORKDIR /tmp/
-RUN git clone https://github.com/perl-actions/ci-perl-tester-helpers.git --depth 1 && \
+# Pin the helper scripts to an immutable commit: they are installed on the
+# PATH of every published image, so the scheduled rebuilds must not pick up
+# whatever the upstream default branch holds at build time. Bump this SHA
+# deliberately after reviewing the upstream changes.
+ARG HELPERS_SHA=78ea810fa0a05dc2fafc1fd874b0a08c6b2a342b
+RUN git init -q ci-perl-tester-helpers && \
+    git -C ci-perl-tester-helpers fetch -q --depth 1 https://github.com/perl-actions/ci-perl-tester-helpers.git "${HELPERS_SHA}" && \
+    git -C ci-perl-tester-helpers -c advice.detachedHead=false checkout -q FETCH_HEAD && \
+    test "$(git -C ci-perl-tester-helpers rev-parse HEAD)" = "${HELPERS_SHA}" && \
     cp ci-perl-tester-helpers/bin/* /usr/local/bin/ && \
     rm -rf ci-perl-tester-helpers && \
     git config --system --add safe.directory '*'
