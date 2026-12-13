@@ -35,8 +35,9 @@ jobs:
     steps:
       - name: Perl versions action step
         id: action
-        uses: perl-actions/perl-versions@476e19e24032c1aacac35cebda86f8df1adcd03c # v2.0
+        uses: perl-actions/perl-versions@87284a587900b240bd5fe42e721a493528c10d6c # v2 branch (v2.0 lacks 5.44)
         with:
+          target:     'perl'
           since-perl: '5.8'
           until-perl: '5.40'
           with-devel: 'false'
