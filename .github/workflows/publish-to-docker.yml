@@ -112,8 +112,8 @@ jobs:
           path: ${{ env.OWNER }}
           # "Re-run failed jobs" re-uploads under the same name.
           overwrite: true
-          # Only this run's check-tags reads it; the daily cron would pile them up otherwise.
-          retention-days: 1
+          # Outlives "Re-run failed jobs" (check-tags reads un-rerun legs' old uploads) without 90-day cron pile-up.
+          retention-days: 7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -303,6 +303,7 @@ jobs:
           BOOKWORM_DEFAULTS: ${{ needs.prepare-matrix-bookworm-defaults.outputs.perl-versions }}
           TRIXIE_DEFAULTS: ${{ needs.prepare-matrix-trixie-defaults.outputs.perl-versions }}
         run: |
+          # One awk over all files: any unreadable tag file exits non-zero and, with pipefail, fails the step.
           owners=$(awk -F, '{ for (i = 1; i <= NF; i++) { gsub(/[[:space:]]/, "", $i); if ($i != "") print $i, FILENAME } }' * | sort -u)
           dupes=$(awk '{ n[$1]++; o[$1] = o[$1] " " $2 } END { for (t in n) if (n[t] > 1) print t ":" o[t] }' <<< "$owners" | sort)
           # jq skips empty outputs, so a prepare job that produced nothing counts as [].
