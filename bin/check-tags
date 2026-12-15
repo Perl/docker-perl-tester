@@ -1,0 +1,46 @@
+#!/usr/bin/env perl
+
+# Usage: check-tags TAGS_DIR [JSON_LIST ...]
+# Fails unless every tag in TAGS_DIR has one owner and every expected tag has an owner.
+
+use strict;
+use warnings;
+
+use JSON::PP qw( decode_json );
+
+my ( $dir, @lists ) = @ARGV;
+die "Usage: $0 TAGS_DIR [JSON_LIST ...]\n" unless defined $dir;
+
+my %owners;
+opendir my $dh, $dir or die "Cannot open $dir: $!\n";
+for my $owner ( grep { !/^\./ } readdir $dh ) {
+    open my $fh, '<', "$dir/$owner" or die "Cannot read $dir/$owner: $!\n";
+    for my $tag ( map { split /,/ } <$fh> ) {
+        $tag =~ s/\s+//g;
+        $owners{$tag}{$owner} = 1 if length $tag;
+    }
+}
+
+my %expected = map { $_ => 1 } qw( latest devel );
+for my $list (@lists) {
+
+    # A prepare job that produced nothing passes an empty string.
+    next unless length $list;
+    my $versions = decode_json($list);
+    die "Not a JSON array: $list\n" unless ref $versions eq 'ARRAY';
+    $expected{$_} = 1 for @$versions;
+}
+
+my @dupes   = grep { keys %{ $owners{$_} } > 1 } sort keys %owners;
+my @missing = grep { !$owners{$_} } sort keys %expected;
+
+if (@dupes) {
+    print "::error::Tags pushed by more than one job:\n";
+    print "$_: @{[ sort keys %{ $owners{$_} } ]}\n" for @dupes;
+}
+if (@missing) {
+    print "::error::Tags no job pushes:\n";
+    print "$_\n" for @missing;
+}
+exit 1 if @dupes || @missing;
+print "Every tag has exactly one owner.\n";
