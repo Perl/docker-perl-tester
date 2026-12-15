@@ -77,7 +77,7 @@ subtest 'malformed JSON or non-version items fail' => sub {
     for my $list (
         '["5.42"', 'null', '[[1]]', '["5.42",null]', '[""]',
         '["5.42\n::warning::injected"]', '["\n::warning::injected 5.42"]',
-        '["5.42\n"]',                    '[5.40]',
+        '["5.42\n"]',                    '[5.40]', '[5.42]',
     ) {
         my ( $exit, $output ) = check_tags( \%clean, @clean_lists, $list );
         isnt $exit, 0, "$list: non-zero exit";
