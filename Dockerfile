@@ -56,7 +56,7 @@ RUN set -eux; \
         cpanm -nq ExtUtils::MakeMaker; \
         cpanm -nq Carton::Snapshot; \
     fi; \
-    rm -rf /root/.cpanm; \
+    rm -rf /root/.cpanm /root/.perl-cpm; \
     cpm --version
 
 RUN cpm install -g --show-build-log-on-failure --cpanfile /tmp/cpanfile && rm -rf /root/.perl-cpm

@@ -110,6 +110,14 @@ jobs:
             ${{ !(github.repository_owner == 'Perl' && github.ref_name == 'main' &&
             (github.event_name == 'push' || github.event_name == 'schedule' ||
             github.event_name == 'workflow_dispatch')) }}
+      # Runs exactly when the image was pushed: the negation of no_push above.
+      - if: &pushed >-
+          ${{ github.repository_owner == 'Perl' && github.ref_name == 'main' &&
+          (github.event_name == 'push' || github.event_name == 'schedule' ||
+          github.event_name == 'workflow_dispatch') }}
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: ${{ matrix.debian-version }}
 
   devel-build:
     name: "Build devel"
@@ -130,6 +138,10 @@ jobs:
           buildargs: BASE=devel-slim-bookworm
           tags: "devel,devel-slim-bookworm"
           no_push: *no-push
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: devel-slim-bookworm
 
   build-buster:
     name: "Build versions for buster"
@@ -158,6 +170,10 @@ jobs:
           # Keep '5.40' in step with the last version of the `perl-buster` target and `since-perl` in `prepare-matrix-trixie-defaults`.
           tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
           no_push: *no-push
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: ${{ matrix.perl-version }}-buster
 
   build-bookworm-extra:
     name: "Build bookworm extra versions"
@@ -182,6 +198,10 @@ jobs:
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
           tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: ${{ matrix.perl-version }}-slim-bookworm
 
   build-bookworm-defaults:
     name: "Build bookworm default versions"
@@ -206,6 +226,10 @@ jobs:
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
           tags: ${{ matrix.perl-version }}-slim-bookworm
           no_push: *no-push
+      - if: *pushed
+        uses: ./.github/actions/report-module-versions
+        with:
+          tag: ${{ matrix.perl-version }}-slim-bookworm
 
   build-trixie-defaults:
       name: "Build trixie default versions"
@@ -230,4 +254,7 @@ jobs:
             buildargs: BASE=${{ matrix.perl-version }}-slim-trixie,CPANOUTDATED=1
             tags: ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
             no_push: *no-push
-  
+        - if: *pushed
+          uses: ./.github/actions/report-module-versions
+          with:
+            tag: ${{ matrix.perl-version }}-slim-trixie

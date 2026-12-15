@@ -348,6 +348,9 @@ requires_by_perl 'IO::Socket::IP',
 	prior 5.014 => '==0.41',
 	;
 
+requires_by_perl 'JSON::PP',            # bin/versions.pl; core only from 5.14
+	;
+
 requires_by_perl 'List::MoreUtils',
 	;
 
