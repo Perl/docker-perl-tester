@@ -76,7 +76,8 @@ subtest 'no job owns a fixed tag fails' => sub {
 subtest 'malformed JSON or non-version items fail' => sub {
     for my $list (
         '["5.42"', 'null', '[[1]]', '["5.42",null]', '[""]',
-        '["5.42\n::warning::injected"]',
+        '["5.42\n::warning::injected"]', '["\n::warning::injected 5.42"]',
+        '["5.42\n"]',                    '[5.40]',
     ) {
         my ( $exit, $output ) = check_tags( \%clean, @clean_lists, $list );
         isnt $exit, 0, "$list: non-zero exit";
@@ -90,7 +91,8 @@ subtest 'malformed JSON or non-version items fail' => sub {
 };
 
 subtest 'list position counts skipped empty lists' => sub {
-    my ( undef, $output ) = check_tags( \%clean, q{}, '[[1]]', @clean_lists );
+    my ( $exit, $output ) = check_tags( \%clean, q{}, '[[1]]', @clean_lists );
+    isnt $exit, 0, 'non-zero exit';
     like $output,
         qr/^::error::Version list 2 is not a JSON array of X\.Y versions$/m,
         'list 2';

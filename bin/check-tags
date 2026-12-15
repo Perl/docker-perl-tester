@@ -6,6 +6,7 @@
 use strict;
 use warnings;
 
+use B        ();
 use JSON::PP qw( decode_json );
 
 my ( $dir, @lists ) = @ARGV;
@@ -29,8 +30,14 @@ for my $i ( 0 .. $#lists ) {
     my $versions = eval { decode_json( $lists[$i] ) };
 
     # Only X.Y versions may reach an annotation; anything else could inject workflow commands.
-    my $ok = ref $versions eq 'ARRAY'
-        && !grep { !defined || ref || !/\A[0-9]+\.[0-9]+\z/ } @$versions;
+    # JSON numbers lose digits (5.40 becomes 5.4), so require strings, checked before
+    # the regex stringifies them.
+    my $ok = ref $versions eq 'ARRAY' && !grep {
+              !defined
+            || ref
+            || !( B::svref_2object( \$_ )->FLAGS & B::SVf_POK )
+            || !/\A[0-9]+\.[0-9]+\z/
+    } @$versions;
     die sprintf
         "::error::Version list %d is not a JSON array of X.Y versions\n",
         $i + 1
