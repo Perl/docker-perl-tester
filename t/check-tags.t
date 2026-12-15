@@ -14,12 +14,15 @@ my %clean = (
     'devel-build'                  => 'devel,devel-slim-bookworm',
     'build-buster-5.38'            => '5.38-buster,5.38',
     'build-buster-5.40'            => '5.40-buster',
-    'build-bookworm-defaults-5.38' => '5.38-slim-bookworm',
+    'build-bookworm-extra-5.38'    => '5.38-slim-bookworm',
+    'build-bookworm-defaults-5.42' => '5.42-slim-bookworm',
     'build-trixie-defaults-5.40'   => '5.40-slim-trixie,5.40',
+    'build-trixie-defaults-5.42'   => '5.42-slim-trixie,5.42',
 );
 
 # BUSTER, BOOKWORM_EXTRA, BOOKWORM_DEFAULTS, TRIXIE_DEFAULTS, as in the workflow.
-my @clean_lists = ( '["5.38","5.40"]', '[]', '["5.38"]', '["5.40"]' );
+my @clean_lists
+    = ( '["5.38","5.40"]', '["5.38"]', '["5.42"]', '["5.40","5.42"]' );
 
 sub check_tags {
     my ( $files, @lists ) = @_;
@@ -51,26 +54,34 @@ subtest 'tag owned by two jobs fails' => sub {
 };
 
 subtest 'expected version no job pushes fails' => sub {
-    my ( $exit, $output ) = check_tags( \%clean, @clean_lists, '["5.42"]' );
+    my ( $exit, $output ) = check_tags( \%clean, @clean_lists, '["5.44"]' );
     is $exit, 1, 'exit 1';
-    like $output, qr/^::error::Tag 5\.42 pushed by no job$/m, 'names it';
+    like $output, qr/^::error::Tag 5\.44 pushed by no job$/m, 'names it';
 };
 
-subtest 'no job owns latest fails' => sub {
-    my ( $exit, $output ) = check_tags(
-        { %clean, 'latest-build-trixie' => 'trixie' },
-        @clean_lists
-    );
-    is $exit, 1, 'exit 1';
-    like $output, qr/^::error::Tag latest pushed by no job$/m, 'names it';
+subtest 'no job owns a fixed tag fails' => sub {
+    for (
+        [ 'latest-build-trixie', 'trixie',              'latest' ],
+        [ 'devel-build',         'devel-slim-bookworm', 'devel' ],
+    ) {
+        my ( $owner, $tags, $tag ) = @$_;
+        my ( $exit, $output )
+            = check_tags( { %clean, $owner => $tags }, @clean_lists );
+        is $exit, 1, "$tag: exit 1";
+        like $output, qr/^::error::Tag \Q$tag\E pushed by no job$/m,
+            "$tag: names it";
+    }
 };
 
-subtest 'malformed JSON fails' => sub {
-    my ( $exit, $output ) = check_tags( \%clean, @clean_lists, '["5.42"' );
-    isnt $exit, 0, 'non-zero exit';
-    like $output, qr/, or \] expected while parsing array/,
-        'reports the parse error';
-    unlike $output, qr/Every tag has exactly one owner/, 'no success line';
+subtest 'malformed or non-array JSON fails' => sub {
+    for my $list ( '["5.42"', 'null' ) {
+        my ( $exit, $output ) = check_tags( \%clean, @clean_lists, $list );
+        isnt $exit, 0, "$list: non-zero exit";
+        like $output, qr/^::error::Not a JSON array of versions:/m,
+            "$list: reports it";
+        unlike $output, qr/Every tag has exactly one owner/,
+            "$list: no success line";
+    }
 };
 
 subtest 'empty prepare output counts as []' => sub {

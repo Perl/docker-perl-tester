@@ -47,5 +47,5 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test check-tags
+      - name: Run tests
         run: prove -v t

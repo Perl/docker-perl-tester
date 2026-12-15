@@ -26,7 +26,9 @@ for my $list (@lists) {
 
     # A prepare job that produced nothing passes an empty string.
     next unless length $list;
-    my $versions = decode_json($list);
+    my $versions = eval { decode_json($list) };
+    die "::error::Not a JSON array of versions: $list\n"
+        unless ref $versions eq 'ARRAY';
     $expected{$_} = 1 for @$versions;
 }
 
