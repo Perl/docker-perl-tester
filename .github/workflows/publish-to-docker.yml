@@ -103,6 +103,8 @@ jobs:
           LEG: ${{ matrix.debian-version || matrix.perl-version }}
         run: |
           owner="$GITHUB_JOB${LEG:+-$LEG}"
+          # owner becomes a filename and a $GITHUB_ENV line, so refuse anything that could escape either.
+          [[ $owner =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::Unsafe owner name: $owner"; exit 1; }
           printf '%s\n' "$TAGS" > "$owner"
           echo "OWNER=$owner" >> "$GITHUB_ENV"
       - &upload-tags
@@ -275,6 +277,7 @@ jobs:
   check-tags:
     name: "Check tag ownership"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs:
       - prepare-matrix-buster
       - prepare-matrix-bookworm-extra

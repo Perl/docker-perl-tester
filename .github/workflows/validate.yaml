@@ -38,6 +38,7 @@ jobs:
             | xargs -I {} ./action-validator --verbose {}
 
   check-tags:
+    name: "Test check-tags"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,4 +48,4 @@ jobs:
           persist-credentials: false
 
       - name: Test check-tags
-        run: prove -v t/check-tags.t
+        run: prove -v t

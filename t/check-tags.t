@@ -8,16 +8,18 @@ use Test::More;
 my $script = "$Bin/../bin/check-tags";
 
 my %clean = (
-    'latest-build-buster'   => 'buster',
-    'latest-build-bookworm' => 'bookworm',
-    'latest-build-trixie'   => 'trixie,latest',
-    'devel-build'           => 'devel,devel-slim-bookworm',
-    'build-buster-5.38'     => '5.38-buster,5.38',
-    'build-buster-5.40'     => '5.40-buster',
-    'build-trixie-5.40'     => '5.40-slim-trixie,5.40',
-    'build-bookworm-5.36'   => '5.36-slim-bookworm,5.36',
+    'latest-build-buster'          => 'buster',
+    'latest-build-bookworm'        => 'bookworm',
+    'latest-build-trixie'          => 'trixie,latest',
+    'devel-build'                  => 'devel,devel-slim-bookworm',
+    'build-buster-5.38'            => '5.38-buster,5.38',
+    'build-buster-5.40'            => '5.40-buster',
+    'build-bookworm-defaults-5.38' => '5.38-slim-bookworm',
+    'build-trixie-defaults-5.40'   => '5.40-slim-trixie,5.40',
 );
-my @clean_lists = ( '["5.38","5.40"]', '["5.36"]', '[]', '["5.40"]' );
+
+# BUSTER, BOOKWORM_EXTRA, BOOKWORM_DEFAULTS, TRIXIE_DEFAULTS, as in the workflow.
+my @clean_lists = ( '["5.38","5.40"]', '[]', '["5.38"]', '["5.40"]' );
 
 sub check_tags {
     my ( $files, @lists ) = @_;
@@ -43,19 +45,31 @@ subtest 'tag owned by two jobs fails' => sub {
         @clean_lists
     );
     is $exit, 1, 'exit 1';
-    like $output, qr/^5\.40: build-buster-5\.40 build-trixie-5\.40$/m,
+    like $output,
+        qr/^::error::Tag 5\.40 pushed by more than one job: build-buster-5\.40 build-trixie-defaults-5\.40$/m,
         'names the tag and both owners';
 };
 
 subtest 'expected version no job pushes fails' => sub {
     my ( $exit, $output ) = check_tags( \%clean, @clean_lists, '["5.42"]' );
     is $exit, 1, 'exit 1';
-    like $output, qr/^::error::Tags no job pushes:\n5\.42$/m, 'lists it';
+    like $output, qr/^::error::Tag 5\.42 pushed by no job$/m, 'names it';
+};
+
+subtest 'no job owns latest fails' => sub {
+    my ( $exit, $output ) = check_tags(
+        { %clean, 'latest-build-trixie' => 'trixie' },
+        @clean_lists
+    );
+    is $exit, 1, 'exit 1';
+    like $output, qr/^::error::Tag latest pushed by no job$/m, 'names it';
 };
 
 subtest 'malformed JSON fails' => sub {
     my ( $exit, $output ) = check_tags( \%clean, @clean_lists, '["5.42"' );
     isnt $exit, 0, 'non-zero exit';
+    like $output, qr/, or \] expected while parsing array/,
+        'reports the parse error';
     unlike $output, qr/Every tag has exactly one owner/, 'no success line';
 };
 

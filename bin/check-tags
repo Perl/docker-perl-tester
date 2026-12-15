@@ -27,20 +27,15 @@ for my $list (@lists) {
     # A prepare job that produced nothing passes an empty string.
     next unless length $list;
     my $versions = decode_json($list);
-    die "Not a JSON array: $list\n" unless ref $versions eq 'ARRAY';
     $expected{$_} = 1 for @$versions;
 }
 
 my @dupes   = grep { keys %{ $owners{$_} } > 1 } sort keys %owners;
 my @missing = grep { !$owners{$_} } sort keys %expected;
 
-if (@dupes) {
-    print "::error::Tags pushed by more than one job:\n";
-    print "$_: @{[ sort keys %{ $owners{$_} } ]}\n" for @dupes;
-}
-if (@missing) {
-    print "::error::Tags no job pushes:\n";
-    print "$_\n" for @missing;
-}
+print
+    "::error::Tag $_ pushed by more than one job: @{[ sort keys %{ $owners{$_} } ]}\n"
+    for @dupes;
+print "::error::Tag $_ pushed by no job\n" for @missing;
 exit 1 if @dupes || @missing;
 print "Every tag has exactly one owner.\n";
