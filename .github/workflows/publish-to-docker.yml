@@ -92,8 +92,30 @@ jobs:
       fail-fast: false
       matrix:
         debian-version: [buster,bookworm,trixie]
+    env:
+      TAGS: "${{ matrix.debian-version }}${{ matrix.debian-version == 'trixie' && ',latest' || '' }}"
 
     steps:
+      # Before checkout, so check-tags still sees the tags of a failing build.
+      - &record-tags
+        name: Record tags for check-tags
+        env:
+          LEG: ${{ matrix.debian-version || matrix.perl-version }}
+        run: |
+          owner="$GITHUB_JOB${LEG:+-$LEG}"
+          # owner becomes a filename and a $GITHUB_ENV line, so refuse anything that could escape either.
+          [[ $owner =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::Unsafe owner name: ${owner@Q}"; exit 1; }
+          printf '%s\n' "$TAGS" > "$owner"
+          echo "OWNER=$owner" >> "$GITHUB_ENV"
+      - &upload-tags
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tags-${{ env.OWNER }}
+          path: ${{ env.OWNER }}
+          # "Re-run failed jobs" re-uploads under the same name.
+          overwrite: true
+          # Outlives "Re-run failed jobs" (check-tags reads un-rerun legs' old uploads) without 90-day cron pile-up.
+          retention-days: 7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -105,7 +127,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.debian-version }}
-          tags: "${{ matrix.debian-version }}${{ matrix.debian-version == 'trixie' && ',latest' || '' }}"
+          tags: ${{ env.TAGS }}
           no_push: &no-push >-
             ${{ !(github.repository_owner == 'Perl' && github.ref_name == 'main' &&
             (github.event_name == 'push' || github.event_name == 'schedule' ||
@@ -115,8 +137,12 @@ jobs:
     name: "Build devel"
     runs-on: ubuntu-latest
     timeout-minutes: 15   # default, not measured; see tune-gh-actions-timeouts
+    env:
+      TAGS: "devel,devel-slim-bookworm"
 
     steps:
+      - *record-tags
+      - *upload-tags
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -128,7 +154,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=devel-slim-bookworm
-          tags: "devel,devel-slim-bookworm"
+          tags: ${{ env.TAGS }}
           no_push: *no-push
 
   build-buster:
@@ -142,7 +168,13 @@ jobs:
       fail-fast: false
       matrix:
         perl-version: ${{ fromJson (needs.prepare-matrix-buster.outputs.perl-versions) }}
+    env:
+      # Leave out the plain `5.40` tag, because the trixie build pushes it.
+      # Keep '5.40' in step with the last version of the `perl-buster` target and `since-perl` in `prepare-matrix-trixie-defaults`.
+      TAGS: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
     steps:
+      - *record-tags
+      - *upload-tags
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -154,9 +186,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.perl-version }}-buster,CPANOUTDATED=1
-          # Leave out the plain `5.40` tag, because the trixie build pushes it.
-          # Keep '5.40' in step with the last version of the `perl-buster` target and `since-perl` in `prepare-matrix-trixie-defaults`.
-          tags: "${{ matrix.perl-version }}-buster${{ matrix.perl-version != '5.40' && format(',{0}', matrix.perl-version) || '' }}"
+          tags: ${{ env.TAGS }}
           no_push: *no-push
 
   build-bookworm-extra:
@@ -168,7 +198,11 @@ jobs:
       fail-fast: false
       matrix:
         perl-version: ${{ fromJson(needs.prepare-matrix-bookworm-extra.outputs.perl-versions) }}
+    env:
+      TAGS: ${{ matrix.perl-version }}-slim-bookworm
     steps:
+      - *record-tags
+      - *upload-tags
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -180,7 +214,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
-          tags: ${{ matrix.perl-version }}-slim-bookworm
+          tags: ${{ env.TAGS }}
           no_push: *no-push
 
   build-bookworm-defaults:
@@ -192,7 +226,11 @@ jobs:
       fail-fast: false
       matrix:
         perl-version: ${{ fromJson(needs.prepare-matrix-bookworm-defaults.outputs.perl-versions) }}
+    env:
+      TAGS: ${{ matrix.perl-version }}-slim-bookworm
     steps:
+      - *record-tags
+      - *upload-tags
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -204,7 +242,7 @@ jobs:
           password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
           dockerfile: Dockerfile
           buildargs: BASE=${{ matrix.perl-version }}-slim-bookworm,CPANOUTDATED=1
-          tags: ${{ matrix.perl-version }}-slim-bookworm
+          tags: ${{ env.TAGS }}
           no_push: *no-push
 
   build-trixie-defaults:
@@ -216,7 +254,11 @@ jobs:
         fail-fast: false
         matrix:
           perl-version: ${{ fromJson(needs.prepare-matrix-trixie-defaults.outputs.perl-versions) }}
+      env:
+        TAGS: ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
       steps:
+        - *record-tags
+        - *upload-tags
         - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
           with:
             persist-credentials: false
@@ -228,6 +270,39 @@ jobs:
             password: ${{ secrets.DOCKER_GITHUB_TOKEN }}
             dockerfile: Dockerfile
             buildargs: BASE=${{ matrix.perl-version }}-slim-trixie,CPANOUTDATED=1
-            tags: ${{ matrix.perl-version }}-slim-trixie,${{ matrix.perl-version }}
+            tags: ${{ env.TAGS }}
             no_push: *no-push
-  
+
+  # PRs push nothing, so this is the only place a tag that no job or two jobs push shows up before merge.
+  check-tags:
+    name: "Check tag ownership"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - prepare-matrix-buster
+      - prepare-matrix-bookworm-extra
+      - prepare-matrix-bookworm-defaults
+      - prepare-matrix-trixie-defaults
+      - latest-build
+      - devel-build
+      - build-buster
+      - build-bookworm-extra
+      - build-bookworm-defaults
+      - build-trixie-defaults
+    if: ${{ !cancelled() }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tags-*
+          path: tags
+          merge-multiple: true
+      - name: Check every tag has exactly one owner
+        env:
+          BUSTER: ${{ needs.prepare-matrix-buster.outputs.perl-versions }}
+          BOOKWORM_EXTRA: ${{ needs.prepare-matrix-bookworm-extra.outputs.perl-versions }}
+          BOOKWORM_DEFAULTS: ${{ needs.prepare-matrix-bookworm-defaults.outputs.perl-versions }}
+          TRIXIE_DEFAULTS: ${{ needs.prepare-matrix-trixie-defaults.outputs.perl-versions }}
+        run: bin/check-tags tags "$BUSTER" "$BOOKWORM_EXTRA" "$BOOKWORM_DEFAULTS" "$TRIXIE_DEFAULTS"
