@@ -28,12 +28,13 @@ for my $i ( 0 .. $#lists ) {
     next unless length $lists[$i];
     my $versions = eval { decode_json( $lists[$i] ) };
 
-    # Name the argument rather than echo it: raw input could inject workflow commands.
-    die "::error::Version list "
-        . ( $i + 1 )
-        . " is not a JSON array of strings\n"
-        unless ref $versions eq 'ARRAY'
-        && !grep { !defined || ref } @$versions;
+    # Only X.Y versions may reach an annotation; anything else could inject workflow commands.
+    my $ok = ref $versions eq 'ARRAY'
+        && !grep { !defined || ref || !/\A[0-9]+\.[0-9]+\z/ } @$versions;
+    die sprintf
+        "::error::Version list %d is not a JSON array of X.Y versions\n",
+        $i + 1
+        unless $ok;
     $expected{$_} = 1 for @$versions;
 }
 

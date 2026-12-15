@@ -73,16 +73,27 @@ subtest 'no job owns a fixed tag fails' => sub {
     }
 };
 
-subtest 'malformed JSON or non-string versions fail' => sub {
-    for my $list ( '["5.42"', 'null', '[[1]]', '["5.42",null]' ) {
+subtest 'malformed JSON or non-version items fail' => sub {
+    for my $list (
+        '["5.42"', 'null', '[[1]]', '["5.42",null]', '[""]',
+        '["5.42\n::warning::injected"]',
+    ) {
         my ( $exit, $output ) = check_tags( \%clean, @clean_lists, $list );
         isnt $exit, 0, "$list: non-zero exit";
         like $output,
-            qr/^::error::Version list 5 is not a JSON array of strings$/m,
-            "$list: names the argument, not its contents";
+            qr/^::error::Version list 5 is not a JSON array of X\.Y versions$/m,
+            "$list: names the argument";
+        unlike $output, qr/injected|\[/, "$list: does not echo it";
         unlike $output, qr/Every tag has exactly one owner/,
             "$list: no success line";
     }
+};
+
+subtest 'list position counts skipped empty lists' => sub {
+    my ( undef, $output ) = check_tags( \%clean, q{}, '[[1]]', @clean_lists );
+    like $output,
+        qr/^::error::Version list 2 is not a JSON array of X\.Y versions$/m,
+        'list 2';
 };
 
 subtest 'empty prepare output counts as []' => sub {
