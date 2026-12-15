@@ -73,12 +73,13 @@ subtest 'no job owns a fixed tag fails' => sub {
     }
 };
 
-subtest 'malformed or non-array JSON fails' => sub {
-    for my $list ( '["5.42"', 'null' ) {
+subtest 'malformed JSON or non-string versions fail' => sub {
+    for my $list ( '["5.42"', 'null', '[[1]]', '["5.42",null]' ) {
         my ( $exit, $output ) = check_tags( \%clean, @clean_lists, $list );
         isnt $exit, 0, "$list: non-zero exit";
-        like $output, qr/^::error::Not a JSON array of versions:/m,
-            "$list: reports it";
+        like $output,
+            qr/^::error::Version list 5 is not a JSON array of strings$/m,
+            "$list: names the argument, not its contents";
         unlike $output, qr/Every tag has exactly one owner/,
             "$list: no success line";
     }
