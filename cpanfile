@@ -327,6 +327,12 @@ requires_by_perl 'ExtUtils::MakeMaker',
 requires_by_perl 'File::Temp',
 	;
 
+requires_by_perl 'Furl',                # Transitive dependency of Devel::Cover::Report::Codecov
+	prior 5.010 => skip,
+	prior 5.024 => '==3.16',
+	otherwise skip
+	;
+
 requires_by_perl 'HTML::Form',
 	;
 
@@ -417,6 +423,12 @@ requires_by_perl 'Software::License::Perl_5',
 
 requires_by_perl 'Sub::Exporter',
 	prior 5.012 => '==0.990',
+	otherwise skip
+	;
+
+requires_by_perl 'Sub::Retry',          # Transitive dependency of Devel::Cover::Report::Codecov
+	prior 5.010 => skip,
+	prior 5.024 => '==0.06',
 	otherwise skip
 	;
 
@@ -575,6 +587,12 @@ requires_by_perl 'Test::Synopsis',
 	;
 
 requires_by_perl 'Test::Taint',
+	;
+
+requires_by_perl 'Test::TCP',           # Transitive dependency of Plack and Furl
+	prior 5.010 => skip,
+	prior 5.024 => '==2.22',
+	otherwise skip
 	;
 
 requires_by_perl 'Test::Trap',
