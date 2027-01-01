@@ -64,6 +64,7 @@ RUN cpm install -g --show-build-log-on-failure --cpanfile /tmp/cpanfile && rm -r
 RUN if [ "x${CPANOUTDATED}" = "x1" ] ; then cpan-outdated --exclude-core -p | xargs -n1 cpanm ; else cpan-outdated --exclude-core -p; fi
 
 # caravan ships as a GitHub release binary (not on CPAN) and supports Perl 5.24+.
+# To bump it, change the version in the URL and README and both shas (from the release's SHA256SUMS).
 RUN set -eux; \
     if perl -e 'exit(($^V ge v5.24.0) ? 0 : 1)'; then \
         case "$(uname -m)" in \
