@@ -16,9 +16,16 @@ RUN perl -V
 RUN echo "DEBUG: BASE value is: ${BASE_IMAGE}" && \
     if echo "${BASE_IMAGE}" | grep -q "buster"; then \
         echo "DEBUG: BASE contains buster, updating sources.list"; \
-        sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g' /etc/apt/sources.list; \
-        sed -i 's|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' /etc/apt/sources.list; \
-        echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until; \
+        # Use HTTPS for the archive, and only skip the expired Valid-Until check
+        # on these archive sources instead of globally for every apt repository.
+        sed -i 's|^deb http://deb.debian.org/debian |deb [check-valid-until=no] https://archive.debian.org/debian |' /etc/apt/sources.list; \
+        sed -i 's|^deb http://deb.debian.org/debian-security |deb [check-valid-until=no] https://archive.debian.org/debian-security |' /etc/apt/sources.list; \
+        sed -i 's|^deb http://security.debian.org/debian-security |deb [check-valid-until=no] https://archive.debian.org/debian-security |' /etc/apt/sources.list; \
+        if grep -q '^deb http://' /etc/apt/sources.list; then \
+            echo "ERROR: plain-HTTP apt source left in /etc/apt/sources.list" >&2; \
+            cat /etc/apt/sources.list >&2; \
+            exit 1; \
+        fi; \
         echo "DEBUG: Archive sources configured successfully"; \
     else \
         echo "DEBUG: BASE does not contain buster, skipping archive configuration"; \
