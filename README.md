@@ -6,6 +6,7 @@ This repo is used to build Perl Docker images with various pre-installed bits:
 - `cpanminus`
 - `App::cpm`
   - `latest` on Perl 5.24 and newer, `0.998003` on Perl 5.22 and older
+- `caravan` `v1.1.1` (Perl 5.24 and newer)
 - `Devel::Cover`
 - `Perl::Tidy` (`perltidy`) and `Perl::Critic` (`perlcritic`)
 - various testing modules
